@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Numerology Bandit ✨</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+    
+    body {
+      font-family: 'Press Start 2P', cursive;
+      background: linear-gradient(135deg, #0a0022, #1a0033);
+      color: #0ff;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      overflow: hidden;
+      min-height: 100vh;
+    }
+    h1 { color: #ff0; text-shadow: 0 0 20px #f0f, 0 0 40px #0ff; font-size: 28px; margin: 10px; }
+    
+    .input-area { margin: 20px auto; max-width: 400px; }
+    #textInput {
+      width: 100%; padding: 15px; font-size: 18px;
+      background: #000; border: 3px solid #ff0;
+      color: #0ff; text-align: center; border-radius: 12px;
+    }
+    
+    .mic { font-size: 50px; cursor: pointer; margin: 10px; }
+    button.cipher-btn {
+      background: linear-gradient(#ff0, #f80); color: #000;
+      border: 2px solid #fff; padding: 10px 16px; margin: 6px;
+      font-size: 14px; border-radius: 30px; box-shadow: 0 0 15px #ff0;
+    }
+    
+    .slot-machine {
+      display: flex; justify-content: center; gap: 10px; margin: 30px auto; padding: 25px;
+      background: linear-gradient(#220033, #000); border: 10px solid #ff0;
+      border-radius: 20px; width: fit-content; max-width: 100%; overflow-x: auto; box-shadow: 0 0 40px #f0f;
+    }
+    .reel {
+      min-width: 70px; height: 110px; overflow: hidden; background: #000;
+      border: 5px solid #0ff; border-radius: 12px;
+      font-size: 55px; line-height: 110px; color: #ff0;
+      text-shadow: 0 0 20px #0ff; flex-shrink: 0;
+    }
+    .spinning { animation: spin 0.7s linear infinite; }
+    @keyframes spin { 0% { transform: translateY(0); } 100% { transform: translateY(-400%); } }
+    
+    .result {
+      font-size: 48px; color: #ff0; margin: 25px;
+      text-shadow: 0 0 30px #f0f, 0 0 60px #0ff;
+      animation: glow 1.5s infinite alternate;
+    }
+    @keyframes glow { from { text-shadow: 0 0 20px #ff0; } to { text-shadow: 0 0 50px #f0f; } }
+    
+    .floating { position: absolute; font-size: 30px; opacity: 0.7; pointer-events: none; animation: float 8s linear infinite; }
+    @keyframes float { 0% { transform: translateY(100vh) rotate(0deg); } 100% { transform: translateY(-100px) rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✨ NEON NUMEROLOGY BANDIT ✨</h1>
+    
+    <div class="input-area">
+      <input type="text" id="textInput" placeholder="Type here...">
+      <button onclick="useTypedText()" style="margin-top:10px;padding:12px 30px;">SUBMIT TEXT</button>
+    </div>
+    
+    <button onclick="startListening()" class="mic">🎤</button>
+    
+    <div id="transcript" style="font-size:20px; min-height:50px; margin:15px;">—</div>
+    
+    <div style="margin:20px 0;">
+      <button onclick="selectCipher(0)" class="cipher-btn">Pythagorean</button>
+      <button onclick="selectCipher(1)" class="cipher-btn">Chaldean</button>
+      <button onclick="selectCipher(2)" class="cipher-btn">English Ordinal</button>
+      <button onclick="selectCipher(3)" class="cipher-btn">Reverse Ordinal</button>
+      <button onclick="selectCipher(4)" class="cipher-btn">Kabbalistic</button>
+      <button onclick="selectCipher(5)" class="cipher-btn">Reduced Latin</button>
+    </div>
+    
+    <div id="currentCipher" style="margin:15px; font-size:20px; color:#0ff;">Current: Pythagorean</div>
+    
+    <button onclick="pullLever()" style="background:#f00;color:#fff;font-size:26px;padding:20px 60px;border-radius:50px;box-shadow:0 0 30px #f00;">PULL LEVER 🎰</button>
+    
+    <div class="slot-machine" id="slot"></div>
+    
+    <div class="result" id="result">—</div>
+    <div id="breakdown" style="margin-top:20px;font-size:18px;color:#0ff;"></div>
+  </div>
+
+  <script>
+    const ciphers = [
+      { name: "Pythagorean", map: {} },
+      { name: "Chaldean", map: {A:1,B:2,C:3,D:4,E:5,F:8,G:3,H:5,I:1,J:1,K:2,L:3,M:4,N:5,O:7,P:8,Q:1,R:2,S:3,T:4,U:6,V:6,W:6,X:5,Y:1,Z:7} },
+      { name: "English Ordinal", map: {} },
+      { name: "Reverse Ordinal", map: {} },
+      { name: "Kabbalistic", map: {} },
+      { name: "Reduced Latin", map: {} }
+    ];
+
+    for (let i = 0; i < 26; i++) {
+      ciphers[0].map[String.fromCharCode(65 + i)] = (i % 9) + 1;
+      ciphers[2].map[String.fromCharCode(65 + i)] = i + 1;
+      ciphers[3].map[String.fromCharCode(65 + i)] = 26 - i;
+      ciphers[5].map[String.fromCharCode(65 + i)] = (i % 9) + 1;
+    }
+    const kabVals = [1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8,9,1,2,3,4,5,6,7,8];
+    for (let i = 0; i < 26; i++) ciphers[4].map[String.fromCharCode(65 + i)] = kabVals[i];
+
+    let currentCipherIndex = 0;
+    let transcribedText = "";
+
+    function selectCipher(index) {
+      currentCipherIndex = index;
+      document.getElementById("currentCipher").textContent = `Current: ${ciphers[index].name}`;
+    }
+
+    function startListening() {
+      const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+      recognition.lang = "en-US";
+      recognition.onresult = (event) => {
+        transcribedText = event.results[0][0].transcript.toUpperCase();
+        document.getElementById("transcript").textContent = transcribedText;
+      };
+      recognition.start();
+    }
+
+    function useTypedText() {
+      transcribedText = document.getElementById("textInput").value.toUpperCase().trim();
+      if (transcribedText) document.getElementById("transcript").textContent = transcribedText;
+      else alert("Type something first!");
+    }
+
+    function calculateValues(text, cipherMap) {
+      let values = [];
+      let sum = 0;
+      let breakdown = [];
+      for (let char of text) {
+        if (cipherMap[char]) {
+          const val = cipherMap[char];
+          values.push(val);
+          sum += val;
+          breakdown.push(`${char}=${val}`);
+        }
+      }
+      let reduced = sum;
+      while (reduced > 33 || (reduced > 9 && ![11,22,33].includes(reduced))) {
+        reduced = reduced.toString().split('').reduce((a,b) => a + parseInt(b), 0);
+      }
+      return { values, sum, reduced, breakdown: breakdown.join(" + ") || "No letters found" };
+    }
+
+    function pullLever() {
+      if (!transcribedText) {
+        alert("Speak or type something first! 🎤");
+        return;
+      }
+      const cipher = ciphers[currentCipherIndex];
+      const result = calculateValues(transcribedText, cipher.map);
+
+      // Create one reel per letter
+      const slot = document.getElementById("slot");
+      slot.innerHTML = "";
+      result.values.forEach((val, i) => {
+        const reel = document.createElement("div");
+        reel.className = "reel";
+        reel.id = `reel${i}`;
+        reel.textContent = "0";
+        slot.appendChild(reel);
+      });
+
+      const reels = document.querySelectorAll(".reel");
+      reels.forEach(reel => reel.classList.add("spinning"));
+
+      // Stop reels one by one and show correct letter value
+      reels.forEach((reel, index) => {
+        setTimeout(() => {
+          reel.classList.remove("spinning");
+          reel.textContent = result.values[index];
+        }, 400 + index * 300);
+      });
+
+      // Show total + reduced
+      setTimeout(() => {
+        document.getElementById("result").innerHTML = `<strong>${result.reduced}</strong><br><small>Full sum: ${result.sum}</small>`;
+        document.getElementById("breakdown").innerHTML = `<strong>${ciphers[currentCipherIndex].name} breakdown:</strong><br>${result.breakdown}<br>Word: ${transcribedText}`;
+      }, 600 + reels.length * 300);
+    }
+
+    // Cute floating anime elements
+    function createFloatingEmoji() {
+      const emojis = ['🌸','✨','⭐','🐱','🍡','🎀','💖','🦋','🍒','🌟'];
+      const emoji = document.createElement('div');
+      emoji.className = 'floating';
+      emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      emoji.style.left = Math.random() * 100 + 'vw';
+      emoji.style.animationDuration = (Math.random() * 6 + 7) + 's';
+      emoji.style.fontSize = (Math.random() * 20 + 28) + 'px';
+      document.body.appendChild(emoji);
+      setTimeout(() => emoji.remove(), 20000);
+    }
+    setInterval(createFloatingEmoji, 600);
+    for (let i = 0; i < 10; i++) setTimeout(createFloatingEmoji, i * 150);
+  </script>
+</body>
+</html>
